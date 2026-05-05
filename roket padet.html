@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Game Roket Ken Runi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    body {
+        background: black;
+        font-family: Arial;
+        text-align: center;
+        color: white;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+    /* LAYAR MENU */
+    #menuScreen {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(#111155, black);
+        z-index: 100;
+        padding-top: 100px;
+    }
+    #menuTitle {
+        font-size: 40px;
+        font-weight: bold;
+        margin-bottom: 50px;
+        text-shadow: 0 0 20px blue;
+    }
+    .menuBtn {
+        font-size: 25px;
+        padding: 15px 50px;
+        margin: 15px;
+        background: blue;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+    /* AREA GAME */
+    #gameArea {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        height: 500px;
+        margin: auto;
+        background: linear-gradient(#000022, #111144);
+        overflow: hidden;
+        display: none;
+    }
+    /* BINTANG */
+    .bintang {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        animation: gerakBintang linear infinite;
+    }
+    @keyframes gerakBintang {
+        from { top: -10px; }
+        to { top: 500px; }
+    }
+    /* ROKET */
+    #roket {
+        position: absolute;
+        bottom: 20px;
+        left: 170px;
+        width: 50px;
+        height: 70px;
+        background: #FFD700;
+        border-radius: 50% 50% 40% 40%;
+        z-index: 10;
+        border: 3px solid #FFA500;
+    }
+    .sayap {
+        position: absolute;
+        background: #FFD700;
+        width: 15px;
+        height: 40px;
+        top: 20px;
+    }
+    .sayap.kiri { left: -15px; border-radius: 10px 0 0 10px; }
+    .sayap.kanan { right: -15px; border-radius: 0 10px 10px 0; }
+    .api {
+        position: absolute;
+        bottom: -18px;
+        left: 15px;
+        width: 20px;
+        height: 25px;
+        background: orange;
+        border-radius: 50% 50% 50% 50%;
+        animation: api-anim 0.1s infinite alternate;
+    }
+    @keyframes api-anim {
+        from { height: 20px; }
+        to { height: 30px; }
+    }
+    /* METEOR */
+    .meteor {
+        position: absolute;
+        top: -50px;
+        width: 35px;
+        height: 35px;
+        background: #888888;
+        border-radius: 50%;
+        box-shadow: inset -8px -8px 15px black;
+    }
+    /* TOMBOL KONTROL */
+    .kontrol {
+        margin-top: 10px;
+    }
+    .btnCtrl {
+        font-size: 20px;
+        padding: 12px 30px;
+        margin: 5px;
+        background: green;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+    #credit {
+        margin-top: 10px;
+        font-size: 16px;
+        background: white;
+        color: black;
+        padding: 5px;
+        font-weight: bold;
+        display: inline-block;
+        border-radius: 5px;
+    }
+</style>
+</head>
+<body>
+
+<!-- LAYAR MENU -->
+<div id="menuScreen">
+    <div id="menuTitle">GAME ROKET KEN RUNI</div>
+    <button class="menuBtn" onclick="startGame()">MAIN</button>
+    <button class="menuBtn" onclick="exitGame()">EXIT</button>
+    <div id="credit">
+        DIBUAT OLEH RUNI<br>
+        FOLLOW TIKTOK KEN
+    </div>
+</div>
+
+<!-- LAYAR GAME -->
+<h1 style="display:none;" id="gameTitle">ROKET MELUNCUR</h1>
+<div id="gameArea">
+    <div id="roket">
+        <div class="sayap kiri"></div>
+        <div class="sayap kanan"></div>
+        <div class="api"></div>
+    </div>
+</div>
+
+<div class="kontrol" id="ctrlBtn" style="display:none;">
+    <button class="btnCtrl" onclick="gerak(-1)">KIRI</button>
+    <button class="btnCtrl" onclick="resetGame()">MULAI ULANG</button>
+    <button class="btnCtrl" onclick="gerak(1)">KANAN</button>
+</div>
+
+<div id="credit" style="display:none;">
+    DIBUAT OLEH RUNI<br>
+    FOLLOW TIKTOK KEN
+</div>
+
+<script>
+let roket = document.getElementById('roket');
+let gameArea = document.getElementById('gameArea');
+let x = 170;
+let gameOver = false;
+let kecepatan = 3;
+
+// Bikin bintang
+function buatBintang() {
+    for(let i=0; i<50; i++) {
+        let b = document.createElement('div');
+        b.className = 'bintang';
+        let ukuran = Math.random() * 3 + 1;
+        b.style.width = ukuran+'px';
+        b.style.height = ukuran+'px';
+        b.style.left = Math.random() * 400 + 'px';
+        b.style.top = Math.random() * 500 + 'px';
+        b.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        gameArea.appendChild(b);
+    }
+}
+
+function gerak(arah) {
+    if(gameOver) return;
+    x += arah * 25;
+    if(x < 0) x = 0;
+    if(x > 340) x = 340;
+    roket.style.left = x + "px";
+}
+
+function buatMeteor() {
+    if(gameOver) return;
+    let m = document.createElement('div');
+    m.className = 'meteor';
+    let posX = Math.floor(Math.random() * 360);
+    m.style.left = posX + "px";
+    gameArea.appendChild(m);
+    
+    let jatuh = setInterval(() => {
+        let posY = parseInt(m.style.top) || -50;
+        posY += kecepatan;
+        m.style.top = posY + "px";
+        
+        // Cek tabrakan
+        let r = roket.getBoundingClientRect();
+        let me = m.getBoundingClientRect();
+        
+        if(!(r.right < me.left || r.left > me.right || r.bottom < me.top || r.top > me.bottom)) {
+            clearInterval(jatuh);
+            gameOver = true;
+            alert("TERTABRAK! GAME SELESAI");
+        }
+        
+        if(posY > 500) {
+            clearInterval(jatuh);
+            m.remove();
+        }
+    }, 20);
+}
+
+function loopGame() {
+    if(!gameOver) {
+        buatMeteor();
+        kecepatan += 0.02;
+    }
+    setTimeout(loopGame, 800);
+}
+
+function resetGame() {
+    document.querySelectorAll('.meteor').forEach(e => e.remove());
+    x = 170;
+    roket.style.left = x + "px";
+    gameOver = false;
+    kecepatan = 3;
+}
+
+// FUNGSI MENU
+function startGame() {
+    document.getElementById('menuScreen').style.display = 'none';
+    document.getElementById('gameArea').style.display = 'block';
+    document.getElementById('ctrlBtn').style.display = 'block';
+    document.getElementById('gameTitle').style.display = 'block';
+    document.getElementById('credit').style.display = 'inline-block';
+    
+    buatBintang();
+    loopGame();
+}
+
+function exitGame() {
+    // Kembali ke tampilan awal / refresh
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
